@@ -1,10 +1,10 @@
-#include <ctype.h>
 #include "lexer.h"
 #include "main.h"
+#include <ctype.h>
 
-#define NUM_OPERATORS 4
-const char operators[NUM_OPERATORS] = {'+', '-', '*', '/'};
-const char operator_tokens[NUM_OPERATORS] = {TOK_PLUS, TOK_MINUS, TOK_MULTIPLY, TOK_DIVIDE};
+#define NUM_OPERATORS 6
+const char operators[NUM_OPERATORS] = {'+', '-', '*', '/', '(', ')'};
+const char operator_tokens[NUM_OPERATORS] = {TOK_PLUS, TOK_MINUS, TOK_MULTIPLY, TOK_DIVIDE, LPAREN, RPAREN};
 
 void skip_whitespace(char buf[], int *i){
     while (isspace(buf[*i])) {
@@ -47,16 +47,16 @@ token get_token(char buf[], int *i){
     skip_whitespace(buf, i);
 
     if (buf[*i] == '\0') {
-        tok.tok_type = TOK_EOF;
+        tok.type = TOK_EOF;
         return tok;
     }
 
     if (get_num(buf, i, &tok.integer)) {
-        tok.tok_type = TOK_INT;
+        tok.type = TOK_INT;
     }
-    else if (get_op(buf, i, &tok.tok_type, &tok.op));
+    else if (get_op(buf, i, &tok.type, &tok.op));
     else {
-        tok.tok_type = TOK_UNKNOWN;
+        tok.type = TOK_UNKNOWN;
         (*i)++;
     }
     return tok;
