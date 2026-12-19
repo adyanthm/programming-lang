@@ -53,6 +53,7 @@ int main(int argc, char **argv){
 
     printf("count = %d\ncapacity = %d\n", arr.count, arr.capacity);
 
+    free(buf);
     free_tokens(&arr);
     fclose(fptr);
 }
