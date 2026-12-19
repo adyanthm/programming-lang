@@ -1,4 +1,5 @@
 #include "lexer.h"
+#include <corecrt_search.h>
 #include <stdlib.h>
 #include "parser.h"
 
@@ -48,3 +49,69 @@ int tokenize(char *buf, TokenArray *out){
 
     return 1;
 }
+
+
+/*  NOTE: AST HELPERS */
+
+void free_ast(Node *n) {
+    if (!n) return;
+    free_ast(n->left);
+    free_ast(n->right);
+    free(n);
+}
+
+Node *new_num(int v) {
+
+    /* NOTE:
+     * We are using calloc instead of malloc because everything is initialized
+     * to NULL by default. With malloc, fields left and right hold garbage values
+     * and free_ast() tries to free random addresses and segfault.
+    */
+
+    Node *n = calloc(1, sizeof *n);
+    if (!n) return NULL;
+    n->type = NODE_NUMBER;
+    n->val = v;
+    return n;
+}
+
+Node *new_binop(char op, Node *left, Node *right) {
+
+    /* NOTE: 
+     * In case one of the nodes is incorrect while the other has something, we are freeing
+     * both left and right in order to prevent memory leaks.
+    */
+
+    if (!left || !right) { free_ast(left); free_ast(right); return NULL; }
+    Node *n = calloc(1, sizeof *n);
+    if (!n) { free_ast(left); free_ast(right); return NULL; }
+    
+    n->type = NODE_OP;
+    n->left = left;
+    n->right = right;
+    n->op = op;
+
+    return n;
+}
+
+// NOTE: Operator Precedence Table (low `prec` means lower precedence)
+
+typedef struct {
+    tok_type tok;
+    int prec;
+} BinOpInfo;
+
+static const BinOpInfo binops[] = {
+    { TOK_PLUS      , 1 },
+    { TOK_MINUS     , 1 },
+    { TOK_MULTIPLY  , 2 },
+    { TOK_DIVIDE    , 2 },
+};
+
+static const BinOpInfo *find_binop(tok_type t) {
+    for (size_t i = 0; i < sizeof binops / sizeof *binops; i++) 
+        if (binops[i].tok == t) return &binops[i];
+    return NULL;
+}
+
+// TODO: Parser
