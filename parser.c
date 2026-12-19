@@ -1,4 +1,3 @@
-#include "lexer.h"
 #include <stdlib.h>
 #include "parser.h"
 
