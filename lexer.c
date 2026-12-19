@@ -1,8 +1,10 @@
 #include "lexer.h"
-#include "main.h"
 #include <ctype.h>
 
 #define NUM_OPERATORS 6
+#define TRUE 1
+#define FALSE 0
+
 const char operators[NUM_OPERATORS] = {'+', '-', '*', '/', '(', ')'};
 const tok_type operator_tokens[NUM_OPERATORS] = {TOK_PLUS, TOK_MINUS, TOK_MULTIPLY, TOK_DIVIDE, LPAREN, RPAREN};
 
