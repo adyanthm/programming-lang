@@ -1,5 +1,4 @@
 #include "lexer.h"
-#include <corecrt_search.h>
 #include <stdlib.h>
 #include "parser.h"
 
