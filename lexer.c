@@ -2,8 +2,6 @@
 #include <ctype.h>
 
 #define NUM_OPERATORS 6
-#define TRUE 1
-#define FALSE 0
 
 const char operators[NUM_OPERATORS] = {'+', '-', '*', '/', '(', ')'};
 const tok_type operator_tokens[NUM_OPERATORS] = {TOK_PLUS, TOK_MINUS, TOK_MULTIPLY, TOK_DIVIDE, LPAREN, RPAREN};
@@ -14,13 +12,13 @@ void skip_whitespace(char buf[], int *i){
     }
 }
 
-int is_num(char c){
-    return (c >= '0' && c <= '9') ? TRUE : FALSE;
+bool is_num(char c){
+    return (c >= '0' && c <= '9') ? true : false;
 }
 
-int get_num(const char buf[], int *i, int *num) {
+bool get_num(const char buf[], int *i, int *num) {
     if (!is_num(buf[*i])) {
-        return FALSE;
+        return false;
     }
 
     *num = 0;
@@ -29,19 +27,19 @@ int get_num(const char buf[], int *i, int *num) {
         (*i)++;
     }
 
-    return TRUE;
+    return true;
 }
 
-int get_op(char buf[], int *i, tok_type *op, char *tok){
+bool get_op(char buf[], int *i, tok_type *op, char *tok){
     for (int n = 0; n < NUM_OPERATORS; n++) {
         if (buf[*i] == operators[n]) {
             *op = operator_tokens[n];
             *tok = operators[n];
             (*i)++;
-            return TRUE;
+            return true;
         }
     }
-    return FALSE;
+    return false;
 }
 
 token get_token(char buf[], int *i){

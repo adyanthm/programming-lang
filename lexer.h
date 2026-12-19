@@ -1,5 +1,6 @@
 #ifndef LEXER_H
 #define LEXER_H
+#include <stdbool.h>
 
 typedef enum  {
     TOK_INT,
@@ -31,8 +32,8 @@ typedef struct {
     int val;
 } OptionInt;
 
-int is_num(char c);
-int get_num(const char buf[], int *i, int *num);
+bool is_num(char c);
+bool get_num(const char buf[], int *i, int *num);
 token get_token(char buf[], int *i);
 
 #endif
