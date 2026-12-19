@@ -4,10 +4,10 @@
 
 #define NUM_OPERATORS 6
 const char operators[NUM_OPERATORS] = {'+', '-', '*', '/', '(', ')'};
-const char operator_tokens[NUM_OPERATORS] = {TOK_PLUS, TOK_MINUS, TOK_MULTIPLY, TOK_DIVIDE, LPAREN, RPAREN};
+const tok_type operator_tokens[NUM_OPERATORS] = {TOK_PLUS, TOK_MINUS, TOK_MULTIPLY, TOK_DIVIDE, LPAREN, RPAREN};
 
 void skip_whitespace(char buf[], int *i){
-    while (isspace(buf[*i])) {
+    while ((unsigned char)isspace(buf[*i])) {
         (*i)++;
     }
 }
@@ -57,6 +57,7 @@ token get_token(char buf[], int *i){
     else if (get_op(buf, i, &tok.type, &tok.op));
     else {
         tok.type = TOK_UNKNOWN;
+        tok.op = buf[*i];
         (*i)++;
     }
     return tok;
