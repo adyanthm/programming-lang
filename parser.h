@@ -22,6 +22,11 @@ typedef struct Node{
 } Node;
 
 int tokenize(char *buf, TokenArray *out);
+Node *parse(const TokenArray *arr);
+
+char *ast_to_str(const Node *n);
+
 void free_tokens(TokenArray *arr);
+void free_ast(Node *n);
 
 #endif

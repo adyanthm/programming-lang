@@ -1,5 +1,8 @@
 #include <stdlib.h>
 #include "parser.h"
+#include "lexer.h"
+#include <stdio.h>
+#include <string.h>
 
 void free_tokens(TokenArray *arr){
     free(arr->tokens);
@@ -28,7 +31,7 @@ int add_token(token tok, TokenArray *arr){
 int tokenize(char *buf, TokenArray *out){
     /* returns 1 on success, 0 on failure. */
 
-    // Initialize "out" array
+// Initialize "out" array
     out->capacity = 8;
     out->count = 0;
     out->tokens = malloc(out->capacity * sizeof(token));
@@ -113,3 +116,91 @@ static const BinOpInfo *find_binop(tok_type t) {
 }
 
 // TODO: Parser
+
+typedef struct {
+    const TokenArray *arr;
+    int pos;    // index of the token we are looking at 
+} Parser;
+
+static token peek(Parser *p) { return p->arr->tokens[p->pos]; }
+static token advance(Parser *p) { return p->arr->tokens[p->pos++]; }
+
+static Node *parse_binary(Parser *p, int min_prec);
+
+static Node *parse_primary(Parser *p) {
+    token t = peek(p);
+
+    if (t.type == TOK_INT) {
+        advance(p);
+        return new_num(t.integer);
+    }
+
+    if (t.type == LPAREN) {
+        advance(p);
+        Node *inner = parse_binary(p, 1);
+        if (!inner) return NULL;
+        if (peek(p).type != RPAREN) {
+            free_ast(inner);
+            return NULL;
+        }
+        advance(p);
+        return inner;
+    }
+
+    return NULL;
+}
+
+static Node *parse_binary(Parser *p, int min_prec) {
+    Node *left = parse_primary(p);
+    if (!left) return NULL;
+
+    for (;;) {
+        const BinOpInfo *info = find_binop(peek(p).type);
+        if (!info || info->prec < min_prec) break;
+        char op = advance(p).op;
+        Node *right = parse_binary(p, info->prec + 1);
+        left = new_binop(op, left, right);
+        if (!left) return NULL;
+    }
+
+    return left;
+}
+
+Node *parse(const TokenArray *arr) {
+    Parser p = {arr, 0};
+    
+    Node *root = parse_binary(&p, 1);
+    if (!root) return NULL;
+
+    if (peek(&p).type != TOK_EOF) {
+        free_ast(root);
+        return NULL;
+    }
+
+    return root;
+}
+
+char *ast_to_str(const Node *n) {
+    if (!n) return NULL;
+
+    if (n->type == NODE_NUMBER) {
+        int len = snprintf(NULL, 0, "%d", n->val);
+        char *s = malloc(len + 1);
+        if (s) snprintf(s, len + 1, "%d", n->val);
+        return s;
+    }
+
+    char *left  = ast_to_str(n->left);
+    char *right = ast_to_str(n->right);
+    char *s = NULL;
+
+    if (left && right) {
+        int len = snprintf(NULL, 0, "(%c %s %s)", n->op, left, right);
+        s = malloc(len + 1);
+        if (s) snprintf(s, len + 1, "(%c %s %s)", n->op, left, right);
+    }
+
+    free(left);     // free(NULL) is safe
+    free(right);
+    return s;       // NULL means a bad tree or out of memory
+}
