@@ -1,6 +1,7 @@
 #include <stdio.h>
 #include <stdlib.h>
 #include "parser.h"
+#include "eval.h"
 
 #define MAX_FILE_SIZE (1024 * 8)
 
@@ -42,6 +43,8 @@ int main(int argc, char **argv){
     size_t n = fread(buf, 1, size, fptr);
     buf[n] = '\0';
 
+    printf("Input: \n%s\n", buf);
+
     TokenArray arr;
 
     if (!tokenize(buf, &arr)) {
@@ -49,11 +52,21 @@ int main(int argc, char **argv){
         return 1; 
     }
 
-    print_tokens(&arr);
+    Node *parsed = parse(&arr);
 
-    printf("count = %d\ncapacity = %d\n", arr.count, arr.capacity);
+    if (!parsed) {
+        printf("Syntax error\n");
+    } else {
+        printf("AST Tree: \n");
+        printf("%s", ast_to_str(parsed));
+        printf("\n");
+    }
 
-    free(buf);
+    printf("\nEvaluated Output: ");
+    eval(parsed);
+
     free_tokens(&arr);
+    free_ast(parsed);    
+    free(buf);
     fclose(fptr);
 }
