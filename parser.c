@@ -31,7 +31,7 @@ int add_token(token tok, TokenArray *arr){
 int tokenize(char *buf, TokenArray *out){
     /* returns 1 on success, 0 on failure. */
 
-// Initialize "out" array
+    // Initialize "out" array
     out->capacity = 8;
     out->count = 0;
     out->tokens = malloc(out->capacity * sizeof(token));
@@ -114,8 +114,6 @@ static const BinOpInfo *find_binop(tok_type t) {
         if (binops[i].tok == t) return &binops[i];
     return NULL;
 }
-
-// TODO: Parser
 
 typedef struct {
     const TokenArray *arr;
