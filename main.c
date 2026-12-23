@@ -63,7 +63,12 @@ int main(int argc, char **argv){
     }
 
     printf("\nEvaluated Output: ");
-    eval(parsed);
+    int output;
+    if (!eval(parsed, &output)) {
+        printf("Evaluation failed");
+        return 1;
+    }
+    printf("%d", output);
 
     free_tokens(&arr);
     free_ast(parsed);    
