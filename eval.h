@@ -1,4 +1,4 @@
 #include "parser.h"
 
-void eval(Node *ast_tree);
+int eval(Node *ast_tree, int *out);
 
