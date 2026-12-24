@@ -7,7 +7,7 @@ const char operators[NUM_OPERATORS] = {'+', '-', '*', '/', '(', ')'};
 const tok_type operator_tokens[NUM_OPERATORS] = {TOK_PLUS, TOK_MINUS, TOK_MULTIPLY, TOK_DIVIDE, LPAREN, RPAREN};
 
 void skip_whitespace(char buf[], int *i){
-    while ((unsigned char)isspace(buf[*i])) {
+    while (isspace((unsigned char)buf[*i])) {
         (*i)++;
     }
 }
